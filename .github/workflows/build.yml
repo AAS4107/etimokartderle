@@ -145,6 +145,15 @@ jobs:
             ~/.buildozer
             .buildozer
           key: buildozer-${{ hashFiles('buildozer.spec') }}
+      - name: Android SDK hazirla (build-tools rc hatasi icin)
+        run: |
+          # Buildozer "build-tools;38.0.0rc1" gibi kurulamayan onizleme surumunu secip aidl bulamiyor.
+          # Once SDK indirilsin (bu ilk calisma hata verebilir), sonra kararli surumu elle kuruyoruz.
+          buildozer -v android debug || true
+          SDK="$HOME/.buildozer/android/platform/android-sdk"
+          ls "$SDK" || true
+          yes | "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          ls "$SDK/build-tools"
       - run: buildozer -v android debug
       - uses: actions/upload-artifact@v4
         with: { name: etimokart-apk, path: "bin/*.apk" }
@@ -188,6 +197,15 @@ jobs:
           else
             echo "::warning::ANDROID_KEYSTORE_B64 / ANDROID_KEY_ALIAS / ANDROID_KEYSTORE_PASS secret'lari yok. AAB IMZASIZ uretilecek; Play Store kabul etmez."
           fi
+      - name: Android SDK hazirla (build-tools rc hatasi icin)
+        run: |
+          # Buildozer "build-tools;38.0.0rc1" gibi kurulamayan onizleme surumunu secip aidl bulamiyor.
+          # Once SDK indirilsin (bu ilk calisma hata verebilir), sonra kararli surumu elle kuruyoruz.
+          buildozer -v android debug || true
+          SDK="$HOME/.buildozer/android/platform/android-sdk"
+          ls "$SDK" || true
+          yes | "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          ls "$SDK/build-tools"
       - run: buildozer -v android release
       - uses: actions/upload-artifact@v4
         with: { name: etimokart-aab, path: "bin/*.aab" }
